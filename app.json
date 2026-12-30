@@ -1,25 +1,28 @@
 {
   "expo": {
-    "name": "profe",
-    "slug": "profe",
+    "name": "Emma",
+    "slug": "emma-ingles",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "automatic",
+    "platforms": ["ios", "web"],
     "ios": {
-      "supportsTablet": true
+      "bundleIdentifier": "app.emma.ingles",
+      "buildNumber": "1",
+      "supportsTablet": false,
+      "infoPlist": { "CFBundleDevelopmentRegion": "es", "CFBundleAllowMixedLocalizations": true, "ITSAppUsesNonExemptEncryption": false }
     },
-    "android": {
-      "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
-        "foregroundImage": "./assets/android-icon-foreground.png",
-        "backgroundImage": "./assets/android-icon-background.png",
-        "monochromeImage": "./assets/android-icon-monochrome.png"
-      },
-      "predictiveBackGestureEnabled": false
-    },
-    "web": {
-      "favicon": "./assets/favicon.png"
-    }
+    "web": { "favicon": "./assets/favicon.png", "output": "single" },
+    "plugins": [
+      "expo-font",
+      "expo-asset",
+      ["expo-notifications", { "enableRemoteNotifications": false }],
+      ["expo-splash-screen", { "backgroundColor": "#FFC629", "image": "./assets/splash-icon.png", "imageWidth": 220 }],
+      ["expo-speech-recognition", {
+        "microphonePermission": "Emma usa el micrófono para escuchar tu pronunciación.",
+        "speechRecognitionPermission": "Emma convierte tu voz en texto para decirte qué palabras se entendieron."
+      }]
+    ]
   }
 }

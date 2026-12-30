@@ -1,0 +1,39 @@
+name: Compilar IPA
+on:
+  push: { branches: [main] }
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: { group: ipa, cancel-in-progress: true }
+jobs:
+  ipa:
+    runs-on: macos-26
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - name: Usar el Xcode estable más reciente
+        run: |
+          X=$(ls -d /Applications/Xcode_*.app | grep -vi beta | sort -V | tail -1)
+          sudo xcode-select -s "$X" && xcodebuild -version
+      - run: npm ci
+      - run: npm run check
+      - run: npx expo prebuild -p ios --no-install
+      - run: cd ios && pod install
+      - name: Compilar sin firma
+        run: |
+          set -o pipefail
+          xcodebuild -workspace ios/Emma.xcworkspace -scheme Emma -configuration Release \
+            -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build | tee xcode.log | grep -E "error:|warning: Run|BUILD|\*\*" || (grep -n "error" xcode.log | tail -40; exit 1)
+      - name: Empaquetar
+        run: |
+          APP=build/Build/Products/Release-iphoneos/Emma.app
+          test -f "$APP/main.jsbundle"
+          mkdir Payload && cp -R "$APP" Payload/ && zip -qry Emma.ipa Payload && ls -lh Emma.ipa
+      - uses: actions/upload-artifact@v4
+        with: { name: Emma-ipa, path: Emma.ipa, if-no-files-found: error }
+      - name: Publicar para descargar
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: gh release create "v1.0.${{ github.run_number }}" Emma.ipa --target "$GITHUB_SHA" --title "Emma 1.0.${{ github.run_number }}" --notes "Instala Emma.ipa con Sideloadly o AltStore."
