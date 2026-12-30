@@ -1,13 +1,17 @@
 name: Compilar IPA
 on:
-  push: { branches: [main] }
+  push: { branches: [main, compilar-macos-15] }
   workflow_dispatch:
 permissions:
   contents: write
-concurrency: { group: ipa, cancel-in-progress: true }
+concurrency: { group: "ipa-${{ github.ref }}", cancel-in-progress: true }
 jobs:
+  prueba-cola:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "GitHub asigna máquinas a esta cuenta"
   ipa:
-    runs-on: macos-26
+    runs-on: macos-15
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
